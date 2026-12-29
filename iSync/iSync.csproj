@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>iSync</AssemblyName>
+    <RootNamespace>PhoneTransfer</RootNamespace>
+    <Version>0.1.0</Version>
+    <ApplicationIcon>Assets\iSync.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Tools\*.dll" LogicalName="iSync.Native.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Tools\Heif\libheif.dll;Tools\Heif\libde265.dll" LogicalName="iSync.Heif.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Tools\Licenses\*.txt" LogicalName="iSync.License.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\LICENSE" LogicalName="iSync.License.iSync (MIT).txt" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <DebugType>none</DebugType>
+    <OutputPath>obj\Release\build\</OutputPath>
+    <PublishDir>$(MSBuildProjectDirectory)\bin\Release\</PublishDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <UpToDateCheckBuilt Include="$(PublishDir)$(AssemblyName).exe" />
+  </ItemGroup>
+  <Target Name="BundleReleaseOutput" AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true'"
+          DependsOnTargets="PrepareForPublish;ComputeAndCopyFilesToPublishDirectory">
+    <Error Condition="!Exists('$(PublishDir)$(AssemblyName).exe')" Text="The single-file Release executable was not created." />
+    <Message Importance="High" Text="$(MSBuildProjectName) -> $(PublishedSingleFilePath)" />
+  </Target>
+  <Target Name="CleanReleaseOutput" AfterTargets="Clean" Condition="'$(Configuration)' == 'Release'">
+    <Delete Files="$(PublishDir)$(AssemblyName).exe" />
+  </Target>
+</Project>

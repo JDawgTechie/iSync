@@ -1,0 +1,374 @@
+<Window x:Class="PhoneTransfer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:PhoneTransfer.Controls"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Style="{StaticResource AppWindowStyle}" Title="iSync" Width="1040" Height="680" MinWidth="760" MinHeight="510"
+        WindowStartupLocation="CenterScreen" Background="Transparent" WindowStyle="None" AllowsTransparency="True"
+        ResizeMode="CanResize" UseLayoutRounding="True" Loaded="Window_Loaded" Closing="Window_Closing">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="38" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+  </shell:WindowChrome.WindowChrome>
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="BooleanVisibility"/>
+    <DataTemplate x:Key="AppNavigationHeader">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Width="22" Height="22" HorizontalAlignment="Left" CornerRadius="5" Background="{DynamicResource RaisedBrush}">
+          <Grid>
+            <Path Data="M1,1 H9 V9 H1 Z M5,1 V9 M1,5 H9" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Image Source="{Binding Icon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Grid>
+        </Border>
+        <controls:FadingTextClip Grid.Column="1" VerticalAlignment="Center" ToolTip="{Binding Name}">
+          <TextBlock Text="{Binding Name}"/>
+        </controls:FadingTextClip>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="DeviceChoiceTemplate">
+      <StackPanel Orientation="Horizontal" ToolTip="{Binding AccessibleName}">
+        <Grid Width="16" Height="16" Margin="0,0,8,0">
+          <Grid.Style>
+            <Style TargetType="Grid">
+              <Setter Property="Visibility" Value="Collapsed"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsUsb}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsWiFi}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Grid.Style>
+          <Path Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"
+                StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round" SnapsToDevicePixels="True">
+            <Path.Style>
+              <Style TargetType="Path">
+                <Setter Property="Data" Value="M 1,8 H 4 M 4,4 H 10 V 12 H 4 Z M 10,5.5 H 15 V 10.5 H 10 M 12.5,7 H 13 M 12.5,9 H 13"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsWiFi}" Value="True">
+                    <Setter Property="Data" Value="M 1,5 Q 8,-1 15,5 M 3.5,8 Q 8,4 12.5,8 M 6,11 Q 8,9 10,11 M 8,13 V14"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Path.Style>
+          </Path>
+        </Grid>
+        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="190" VerticalAlignment="Center"/>
+      </StackPanel>
+    </DataTemplate>
+  </Window.Resources>
+  <Border x:Name="WindowFrame" Style="{StaticResource WindowFrame}">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/><ColumnDefinition Width="44"/><ColumnDefinition Width="44"/>
+                    <ColumnDefinition Width="44"/><ColumnDefinition Width="44"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="iSync" Margin="24,0,0,0" VerticalAlignment="Center"
+                           FontSize="24" FontWeight="SemiBold"/>
+                <Button x:Name="SettingsButton" Grid.Column="1" Style="{StaticResource TitleBarButton}"
+                        Click="ToggleSettings" ToolTip="Settings" AutomationProperties.Name="Settings" Cursor="Hand">
+                    <TextBlock x:Name="SettingsGlyph" FontFamily="Segoe MDL2 Assets" FontSize="15" Text="&#xE713;"/>
+                </Button>
+                <Button Grid.Column="2" Style="{StaticResource TitleBarButton}" Click="MinimizeClick" ToolTip="Minimize"
+                        AutomationProperties.Name="Minimize"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Text="&#xE921;"/></Button>
+                <Button Grid.Column="3" Style="{StaticResource TitleBarButton}" Click="MaximizeClick" ToolTip="Maximize or restore"
+                        AutomationProperties.Name="Maximize or restore">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10">
+                        <TextBlock.Style><Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="&#xE922;"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                    <Setter Property="Text" Value="&#xE923;"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style></TextBlock.Style>
+                    </TextBlock>
+                </Button>
+                <Button Grid.Column="4" Style="{StaticResource CloseTitleBarButton}" Click="CloseClick"
+                        ToolTip="Close" AutomationProperties.Name="Close">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Text="&#xE8BB;"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                </Button>
+            </Grid>
+  <Grid x:Name="MainView" Grid.Row="1" Margin="24,0,24,24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,16">
+      <Button DockPanel.Dock="Right" Click="Refresh_Click" Content="Refresh"/>
+      <ComboBox x:Name="DevicePicker" DockPanel.Dock="Left" Width="260" Margin="0,0,14,0"
+                ItemTemplate="{StaticResource DeviceChoiceTemplate}" TextSearch.TextPath="Name"
+                AutomationProperties.Name="Select Device" SelectionChanged="DevicePicker_SelectionChanged"
+                DropDownOpened="DevicePicker_DropDownOpened">
+        <ComboBox.ItemContainerStyle>
+          <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
+          </Style>
+        </ComboBox.ItemContainerStyle>
+      </ComboBox>
+      <controls:FadingTextClip VerticalAlignment="Center" ToolTip="{Binding DeviceLabel}">
+        <TextBlock Text="{Binding DeviceLabel}" Foreground="{DynamicResource MutedBrush}"/>
+      </controls:FadingTextClip>
+    </DockPanel>
+    <Grid Grid.Row="1" SizeChanged="DevicePanes_SizeChanged">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition x:Name="SidebarColumn" Width="215" MinWidth="176"/>
+        <ColumnDefinition Width="14"/>
+        <ColumnDefinition x:Name="FilesColumn" Width="*" MinWidth="420"/>
+      </Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Panel}" Padding="0,16">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="On your device" FontSize="15" FontWeight="SemiBold" Margin="16,0,16,12"/>
+          <TreeView x:Name="DeviceTree" SelectedItemChanged="DeviceTree_SelectionChanged" AutomationProperties.Name="Device folders">
+            <TreeViewItem x:Name="PhotosNode" Visibility="Collapsed" Header="Photos &amp; Videos"/>
+            <TreeViewItem x:Name="AppsNode" Visibility="Collapsed">
+              <TreeViewItem.Header>
+                <TextBlock Text="Apps" MouseLeftButtonDown="AppsHeader_Click"/>
+              </TreeViewItem.Header>
+            </TreeViewItem>
+          </TreeView>
+        </DockPanel>
+      </Border>
+      <GridSplitter Grid.Column="1" Style="{StaticResource DevicePaneSplitter}" HorizontalAlignment="Stretch"
+                    ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" ShowsPreview="False"
+                    Cursor="SizeWE" AutomationProperties.Name="Resize device and file panes"/>
+      <Border Grid.Column="2" Style="{StaticResource Panel}" ClipToBounds="True">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="12,11">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="Copy_Click" IsEnabled="{Binding HasSelection}" Content="Copy to Folder…"/>
+            <Button DockPanel.Dock="Right" Margin="0,0,8,0" Click="Add_Click" IsEnabled="{Binding CanUpload}" Content="Add Files…"/>
+            <Button DockPanel.Dock="Left" Margin="0,0,10,0" Click="Up_Click" IsEnabled="{Binding CanGoUp}" AutomationProperties.Name="Go up" ToolTip="Go up">
+              <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74A;"/>
+            </Button>
+            <ScrollViewer VerticalAlignment="Center" MaxHeight="82" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding FileBreadcrumbs}" AutomationProperties.Name="Current folder path">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="/" Margin="3,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding HasSeparator}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                      <Button IsEnabled="{Binding CanNavigate}" Click="Breadcrumb_Click" ToolTip="{Binding Name}"
+                              ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding Name}"
+                              Padding="5,4" Background="Transparent">
+                        <Button.Template>
+                          <ControlTemplate TargetType="Button">
+                            <Border x:Name="Crumb" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4">
+                              <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Crumb" Property="Background" Value="{DynamicResource QuietButtonHoverBrush}"/>
+                              </Trigger>
+                              <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                  <Condition Property="IsMouseOver" Value="True"/>
+                                  <Condition Property="IsEnabled" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Crumb" Property="Background" Value="{DynamicResource QuietButtonHoverBrush}"/>
+                              </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="{Binding Name}" MaxWidth="180" TextTrimming="CharacterEllipsis"
+                                   FontSize="16" FontWeight="SemiBold"/>
+                      </Button>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+          <controls:DeviceFileList x:Name="Files" Grid.Row="1" ItemsSource="{Binding Entries}" SelectionMode="Extended"
+                    Style="{StaticResource {x:Type ListView}}"
+                    AllowDrop="True" DragOver="Files_DragOver" Drop="Files_Drop" SelectionChanged="Files_SelectionChanged"
+                    MouseDoubleClick="Files_DoubleClick" PreviewMouseLeftButtonDown="Files_PreviewMouseLeftButtonDown"
+                    PreviewMouseMove="Files_PreviewMouseMove" PreviewKeyDown="Files_PreviewKeyDown" SizeChanged="Files_SizeChanged"
+                    GridViewColumnHeader.Click="Files_HeaderClick">
+            <ListView.ContextMenu>
+              <ContextMenu Style="{StaticResource FileActionMenu}" Opened="FileMenu_Opened">
+                <MenuItem x:Name="SaveAsItem" Style="{StaticResource FileActionMenuItem}" Header="Save As…" Click="SaveAs_Click"/>
+                <MenuItem x:Name="CopyItem" Style="{StaticResource FileActionMenuItem}" Header="Copy to Folder…" Click="Copy_Click"/>
+                <MenuItem x:Name="DeleteItem" Style="{StaticResource FileActionMenuItem}" Header="Delete…" InputGestureText="Del"
+                          Visibility="Collapsed" Click="Delete_Click"/>
+              </ContextMenu>
+            </ListView.ContextMenu>
+            <ListView.View>
+              <GridView>
+                <GridViewColumn x:Name="NameColumn" Width="380">
+                  <GridViewColumn.Header><GridViewColumnHeader x:Name="NameHeader" Content="Name" Tag="▲"/></GridViewColumn.Header>
+                  <GridViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Grid x:Name="FileIcon" Width="24" Height="16" VerticalAlignment="Center" Background="Transparent">
+                          <Path Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Path.Style>
+                              <Style TargetType="Path">
+                                <Setter Property="Data" Value="M3,1 H10 L14,5 V15 H3 Z M10,1 V5 H14"/>
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                                    <Setter Property="Data" Value="M1,4 V2 H6 L8,4 H15 V14 H1 Z"/>
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </Path.Style>
+                          </Path>
+                        </Grid>
+                        <controls:FadingTextClip Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding Name}">
+                          <TextBlock Text="{Binding Name}"/>
+                        </controls:FadingTextClip>
+                      </Grid>
+                    </DataTemplate>
+                  </GridViewColumn.CellTemplate>
+                </GridViewColumn>
+                <GridViewColumn Width="110" DisplayMemberBinding="{Binding SizeLabel}">
+                  <GridViewColumn.Header><GridViewColumnHeader x:Name="SizeHeader" Content="Size"/></GridViewColumn.Header>
+                </GridViewColumn>
+                <GridViewColumn Width="155" DisplayMemberBinding="{Binding DateLabel}">
+                  <GridViewColumn.Header><GridViewColumnHeader x:Name="ModifiedHeader" Content="Modified"/></GridViewColumn.Header>
+                </GridViewColumn>
+              </GridView>
+            </ListView.View>
+          </controls:DeviceFileList>
+          <TextBlock Grid.Row="1" Text="{Binding BrowserMessage}" Foreground="{DynamicResource MutedBrush}"
+                     TextWrapping="Wrap" TextAlignment="Center" MaxWidth="370" Margin="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          <TextBlock Grid.Row="2" Text="{Binding FileStatus}" Foreground="{DynamicResource MutedBrush}" Padding="12,8"/>
+        </Grid>
+      </Border>
+    </Grid>
+    <Border x:Name="TransferPanel" Grid.Row="2" Style="{StaticResource Panel}" Margin="0,12,0,0" Padding="14,10">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel>
+          <Button x:Name="CancelTransfer" DockPanel.Dock="Right" Content="Cancel" Click="Cancel_Click" IsEnabled="{Binding DisplayedTransfer.CanCancel}" Margin="8,0,0,0"/>
+          <Button DockPanel.Dock="Right" Content="Review Missed Files…" Click="ReviewMissedFiles_Click"
+                  Visibility="{Binding HasMissedDownloads, Converter={StaticResource BooleanVisibility}}"
+                  IsEnabled="{Binding CanReviewMissedDownloads}" Margin="8,0,0,0"/>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding DisplayedTransfer.Rate}" VerticalAlignment="Center"
+                     Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular" Margin="12,0,0,0"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding DisplayedTransfer.Title}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding DisplayedTransfer.Status}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}"
+                       Typography.NumeralAlignment="Tabular" Margin="0,3,0,0" ToolTip="{Binding DisplayedTransfer.Status}"/>
+          </StackPanel>
+        </DockPanel>
+        <ProgressBar Grid.Row="1" Height="5" Margin="0,10,0,2" Minimum="0" Maximum="100" Value="{Binding DisplayedTransfer.Percent, Mode=OneWay}"
+                     Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource ProgressTrackBrush}" AutomationProperties.Name="Transfer progress"/>
+      </Grid>
+    </Border>
+  </Grid>
+      <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" Margin="0,0,0,24" Visibility="Collapsed"
+                    CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                    Template="{StaticResource SettingsScrollViewerTemplate}">
+        <controls:RenderScrollSurface>
+          <StackPanel>
+            <Border Style="{StaticResource GalleryPanel}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="134"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <TextBlock Text="Appearance" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                  <TextBlock Text="{Binding ThemeName}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,14,0"/>
+                  <ToggleButton IsChecked="{Binding DarkMode, Mode=TwoWay}" Style="{StaticResource BinarySwitch}"
+                                AutomationProperties.Name="Dark mode"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource GalleryPanel}" Margin="0,12,0,0">
+              <StackPanel>
+                <TextBlock Text="Device Connections" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}">
+                  <Run Text="For Wi-Fi, first trust the PC over USB and enable Wi-Fi syncing in Apple Devices. Keep both devices on the same network."/>
+                  <LineBreak/>
+                  <LineBreak/>
+                  <Run Text="Dragging into File Explorer can be slower. For faster transfers, right-click and choose Save As for one file or Copy to Folder for folders and multiple files."/>
+                </TextBlock>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource GalleryPanel}" Margin="0,12,0,0">
+              <StackPanel>
+                <DockPanel>
+                  <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding ConvertHeic, Mode=TwoWay}"
+                                Style="{StaticResource BinarySwitch}" AutomationProperties.Name="Convert HEIC photos to PNG on export"/>
+                  <TextBlock Text="Convert HEIC photos to PNG on export" FontWeight="SemiBold"
+                             VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,14,0"/>
+                </DockPanel>
+                <TextBlock Text="If a photo can’t be converted, iSync saves the original HEIC."
+                           Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource GalleryPanel}" Margin="0,12,0,0">
+              <StackPanel>
+                <TextBlock Text="Download Workers" FontSize="20" FontWeight="SemiBold"/>
+                <WrapPanel Margin="0,10,0,0">
+                  <ComboBox Width="255" Margin="0,0,10,0"
+                            ItemsSource="{Binding DownloadConnections}" SelectedItem="{Binding SelectedDownloadConnection, Mode=TwoWay}"
+                            ItemTemplate="{StaticResource DeviceChoiceTemplate}" TextSearch.TextPath="Name"
+                            IsEnabled="{Binding CanSelectDownloadConnection}" AutomationProperties.Name="Download device">
+                    <ComboBox.ItemContainerStyle>
+                      <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
+                      </Style>
+                    </ComboBox.ItemContainerStyle>
+                  </ComboBox>
+                  <TextBlock Text="Workers" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <ComboBox ItemsSource="{Binding DownloadWorkerChoices}"
+                            SelectedItem="{Binding DownloadWorkers, Mode=TwoWay}" Width="84" Margin="0,0,10,0"
+                            IsEnabled="{Binding CanEditDownloadWorkers}" AutomationProperties.Name="Download workers"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,10,0,0">
+                  <Button Content="Benchmark Device" Click="BenchmarkDevice_Click" IsEnabled="{Binding CanBenchmarkDevice}" Margin="0,0,8,0"/>
+                  <Button Content="Benchmark All" Click="BenchmarkAll_Click" IsEnabled="{Binding CanBenchmarkAll}" Margin="0,0,8,0"/>
+                  <Button Content="Cancel" Click="CancelBenchmark_Click" Visibility="{Binding BenchmarkRunning, Converter={StaticResource BooleanVisibility}}"/>
+                </WrapPanel>
+                <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
+                           Text="Copy to Folder uses the saved worker count for each device and connection. Run the benchmark again after switching USB ports or cables. A faster USB connection may benefit from more workers."/>
+                <TextBlock Text="{Binding BenchmarkStatus}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           AutomationProperties.LiveSetting="Polite">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding BenchmarkStatus}" Value="">
+                          <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </Border>
+            <Button Click="LicensesClick" Content="Third-Party Licenses" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+          </StackPanel>
+        </controls:RenderScrollSurface>
+      </ScrollViewer>
+            <Grid Height="24" VerticalAlignment="Top" Panel.ZIndex="20" Style="{StaticResource TopResizeTargets}">
+                <Path Width="24" Height="24" HorizontalAlignment="Left" Stretch="None"
+                      Data="M 0,0 H 24 V 14 H 14 V 24 H 0 Z" Fill="Transparent"
+                      Cursor="SizeNWSE" shell:WindowChrome.ResizeGripDirection="TopLeft"/>
+                <Path Width="24" Height="24" HorizontalAlignment="Right" Stretch="None"
+                      Data="M 0,0 H 24 V 24 H 10 V 14 H 0 Z" Fill="Transparent"
+                      Cursor="SizeNESW" shell:WindowChrome.ResizeGripDirection="TopRight"/>
+            </Grid>
+            <Grid Grid.Row="1" Height="24" VerticalAlignment="Bottom" Panel.ZIndex="20" Style="{StaticResource TopResizeTargets}">
+                <Rectangle Width="24" Height="24" HorizontalAlignment="Left" Fill="Transparent"
+                           Cursor="SizeNESW" shell:WindowChrome.ResizeGripDirection="BottomLeft"/>
+                <Rectangle Width="24" Height="24" HorizontalAlignment="Right" Fill="Transparent"
+                           Cursor="SizeNWSE" shell:WindowChrome.ResizeGripDirection="BottomRight"/>
+            </Grid>
+    </Grid>
+  </Border>
+</Window>

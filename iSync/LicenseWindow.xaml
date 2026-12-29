@@ -1,0 +1,78 @@
+<Window x:Class="PhoneTransfer.LicenseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:PhoneTransfer.Controls"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Style="{StaticResource AppWindowStyle}" Title="Third-Party Licenses"
+        Width="740" Height="600" MinWidth="430" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResize" UseLayoutRounding="True">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="38" ResizeBorderThickness="6" CornerRadius="0"
+                        GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+  </shell:WindowChrome.WindowChrome>
+  <Border x:Name="WindowFrame" Style="{StaticResource WindowFrame}">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="64"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition/>
+          <ColumnDefinition Width="44"/>
+          <ColumnDefinition Width="44"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="Third-Party Licenses" Margin="24,0,0,0" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Style="{StaticResource TitleBarButton}" Click="MaximizeClick"
+                ToolTip="Maximize or restore" AutomationProperties.Name="Maximize or restore">
+          <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Text" Value="&#xE922;"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                    <Setter Property="Text" Value="&#xE923;"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Button>
+        <Button Grid.Column="2" Style="{StaticResource CloseTitleBarButton}" Click="CloseClick"
+                ToolTip="Close" AutomationProperties.Name="Close">
+          <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Text="&#xE8BB;"
+                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        </Button>
+      </Grid>
+      <ScrollViewer x:Name="LicenseScroll" Grid.Row="1" CanContentScroll="True"
+                    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                    Template="{StaticResource SettingsScrollViewerTemplate}"
+                    AutomationProperties.Name="Third-party license text">
+        <controls:RenderScrollSurface>
+          <Border Style="{StaticResource Panel}" Padding="16">
+            <TextBlock x:Name="LicenseText" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"/>
+          </Border>
+        </controls:RenderScrollSurface>
+      </ScrollViewer>
+      <Button Grid.Row="2" Content="Close" IsCancel="True" MinWidth="96" HorizontalAlignment="Right"
+              Margin="24,16,24,24" Style="{StaticResource Primary}"/>
+      <Grid Height="24" VerticalAlignment="Top" Panel.ZIndex="20" Style="{StaticResource TopResizeTargets}">
+        <Path Width="24" Height="24" HorizontalAlignment="Left" Stretch="None"
+              Data="M 0,0 H 24 V 14 H 14 V 24 H 0 Z" Fill="Transparent"
+              Cursor="SizeNWSE" shell:WindowChrome.ResizeGripDirection="TopLeft"/>
+        <Path Width="24" Height="24" HorizontalAlignment="Right" Stretch="None"
+              Data="M 0,0 H 24 V 24 H 10 V 14 H 0 Z" Fill="Transparent"
+              Cursor="SizeNESW" shell:WindowChrome.ResizeGripDirection="TopRight"/>
+      </Grid>
+      <Grid Grid.Row="2" Height="24" VerticalAlignment="Bottom" Panel.ZIndex="20" Style="{StaticResource TopResizeTargets}">
+        <Rectangle Width="24" Height="24" HorizontalAlignment="Left" Fill="Transparent"
+                   Cursor="SizeNESW" shell:WindowChrome.ResizeGripDirection="BottomLeft"/>
+        <Rectangle Width="24" Height="24" HorizontalAlignment="Right" Fill="Transparent"
+                   Cursor="SizeNWSE" shell:WindowChrome.ResizeGripDirection="BottomRight"/>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>
