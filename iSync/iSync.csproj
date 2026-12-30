@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>iSync</AssemblyName>
     <RootNamespace>PhoneTransfer</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>1.0</Version>
     <ApplicationIcon>Assets\iSync.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
