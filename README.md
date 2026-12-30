@@ -19,7 +19,14 @@ iSync is a Windows app for browsing and transferring files on an iPhone or iPad 
 
 ## Download
 
-Get the Windows x64 ZIP from the [Releases page](https://github.com/JDawgTechie/iSync/releases/latest). Extract it and open `iSync.exe`. This build requires the [.NET 10 Windows Desktop Runtime for x64](https://dotnet.microsoft.com/download/dotnet/10.0). The release includes `SHA256SUMS.txt` for verifying downloads.
+Choose a Windows x64 ZIP from the [Releases page](https://github.com/JDawgTechie/iSync/releases/latest). Extract it and open `iSync.exe`.
+
+| Build | Runtime |
+| --- | --- |
+| Self-contained | Includes the .NET 10 Windows Desktop Runtime. |
+| Requires .NET 10 | Smaller download. Requires the [.NET 10 Windows Desktop Runtime for x64](https://dotnet.microsoft.com/download/dotnet/10.0). |
+
+Both builds use Apple’s Windows device support to connect to an iPhone or iPad. The release also includes `SHA256SUMS.txt` for verifying downloads and an archive of the bundled libraries’ source code for anyone who wants to inspect or rebuild them.
 
 ## Usage
 
@@ -59,7 +66,7 @@ The benchmark uses temporary storage on the PC, so a slower destination drive ca
 
 ### Requirements to run the application
 
-- A Windows x64 PC running a [version of Windows supported by .NET 10](https://learn.microsoft.com/en-us/dotnet/core/install/windows#supported-versions), with the [.NET 10 Windows Desktop Runtime for x64](https://dotnet.microsoft.com/download/dotnet/10.0).
+- A Windows x64 PC running a [version of Windows supported by .NET 10](https://learn.microsoft.com/en-us/dotnet/core/install/windows#supported-versions). Install the [.NET 10 Windows Desktop Runtime for x64](https://dotnet.microsoft.com/download/dotnet/10.0) if using the smaller build.
 - Apple’s Windows device support, installed with [Apple Devices or iTunes](https://support.apple.com/en-us/118290).
 - An iPhone or iPad that trusts the PC, a USB data cable for initial pairing, and free space at the download destination. Wi‑Fi transfers also require Wi‑Fi syncing enabled and both devices on the same local network.
 
