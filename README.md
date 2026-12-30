@@ -85,6 +85,8 @@ The native DLLs needed to build are included. At runtime, iSync extracts its emb
 
 iSync is licensed under the [MIT License](LICENSE). Open **Settings → Third-Party Licenses** for the application license and bundled component notices. [Bundled license texts](iSync/Tools/Licenses)
 
+The self-contained build includes Microsoft’s .NET 10 Windows Desktop Runtime and its license notices. By using or redistributing the bundled Microsoft components, you agree to the applicable terms. [Microsoft’s Windows runtime licensing information](https://github.com/dotnet/core/blob/main/license-information-windows.md)
+
 The device libraries come from [libimobiledevice](https://libimobiledevice.org/) and the Windows builds documented in their notices. HEIC decoding uses [libheif 1.23.7](https://github.com/strukturag/libheif/tree/v1.23.7) and [libde265 1.1.3](https://github.com/strukturag/libde265/tree/v1.1.3). The initial release includes the corresponding [third-party source archive](https://github.com/JDawgTechie/iSync/releases/download/v1.0/iSync-v1.0-third-party-source.zip) and build information.
 
 To use compatible replacement DLLs, set `ISYNC_DEVICE_LIBRARY_FOLDER` or `ISYNC_HEIF_LIBRARY_FOLDER` to the full path of a folder containing the complete replacement DLL set, then start iSync. The device set contains libimobiledevice, libimobiledevice-glue, libplist, libusbmuxd, libcrypto, and libssl. The HEIC set contains libheif and libde265.
